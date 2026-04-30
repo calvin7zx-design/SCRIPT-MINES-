@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mines Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .grid { display: grid; grid-template-columns: repeat(5, 50px); grid-gap: 5px; }
+        .cell { width: 50px; height: 50px; background: #ccc; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
+        .bomb { background: red; }
+        .diamond { background: yellow; }
+    </style>
+</head>
+<body>
+    <h1>Mines Game</h1>
+    <div class="grid"></div>
+    <script>
+        const rows = 5;
+        const cols = 5;
+        const totalCells = rows * cols;
+        const bombCount = 2;
+        const grid = document.querySelector('.grid');
+        const cells = Array(totalCells).fill(null);
+
+        // Place bombs and diamonds randomly
+        let bombs = 0;
+        while (bombs < bombCount) {
+            const randomIndex = Math.floor(Math.random() * totalCells);
+            if (cells[randomIndex] === null) {
+                cells[randomIndex] = 'bomb';
+                bombs++;
+            }
+        }
+
+        let diamonds = 0;
+        while (diamonds < 3) {
+            const randomIndex = Math.floor(Math.random() * totalCells);
+            if (cells[randomIndex] === null) {
+                cells[randomIndex] = 'diamond';
+                diamonds++;
+            }
+        }
+
+        // Create grid
+        for (let i = 0; i < totalCells; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.addEventListener('click', () => revealCell(i));
+            grid.appendChild(cell);
+        }
+
+        function revealCell(index) {
+            const cell = grid.children[index];
+            if (cells[index] === 'bomb') {
+                cell.classList.add('bomb');
+                cell.textContent = '💣';
+                alert('Game Over! You hit a bomb.');
+                location.reload();
+            } else if (cells[index] === 'diamond') {
+                cell.classList.add('diamond');
+                cell.textContent = '♦️';
+            } else {
+                cell.textContent = '🌱'; // Reveal mark
+            }
+            cell.style.pointerEvents = 'none';
+        }
+    </script>
+</body>
+</html>
