@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mines Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game {
+            display: grid;
+            grid-template-columns: repeat(4, 70px);
+            grid-template-rows: repeat(4, 70px);
+            gap: 5px;
+        }
+        .cell {
+            width: 70px;
+            height: 70px;
+            background-color: #fafafa;
+            border: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .cell.revealed {
+            background-color: #e6e6e6;
+            cursor: default;
+        }
+        .bomb {
+            background-color: red;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mines Game</h1>
+    <div id="status">Game status: Active</div>
+    <div id="game"></div>
+    <script>
+        const gameElement = document.getElementById('game');
+        const statusElement = document.getElementById('status');
+        let grid = Array(4).fill(null).map(() => Array(4).fill(0));
+        let bombs = 0;
+        let diamonds = 0;
+
+        function placeBombs() {
+            while (bombs < 2) {
+                const x = Math.floor(Math.random() * 4);
+                const y = Math.floor(Math.random() * 4);
+                if (grid[x][y] !== 'B') {
+                    grid[x][y] = 'B';
+                    bombs++;
+                }
+            }
+        }
+
+        function placeDiamonds() {
+            while (diamonds < 14) {
+                const x = Math.floor(Math.random() * 4);
+                const y = Math.floor(Math.random() * 4);
+                if (grid[x][y] !== 'B' && grid[x][y] !== 'D') {
+                    grid[x][y] = 'D';
+                    diamonds++;
+                }
+            }
+        }
+
+        function createGrid() {
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.addEventListener('click', revealCell);
+                    gameElement.appendChild(cell);
+                }
+            }
+        }
+
+        function revealCell(event) {
+            const cell = event.target;
+            const row = cell.dataset.row;
+            const col = cell.dataset.col;
+
+            if (grid[row][col] === 'B') {
+                cell.classList.add('bomb');
+                statusElement.textContent = 'Game Over! You clicked on a bomb!';
+                revealAllCells();
+            } else if (grid[row][col] === 'D') {
+                cell.textContent = '💎';
+                cell.classList.add('revealed');
+            } else {
+                cell.textContent = ' ';
+                cell.classList.add('revealed');
+            }
+        }
+
+        function revealAllCells() {
+            Array.from(document.getElementsByClassName('cell')).forEach(cell => {
+                const row = cell.dataset.row;
+                const col = cell.dataset.col;
+                if (grid[row][col] === 'B') {
+                    cell.textContent = '💣';
+                    cell.classList.add('bomb');
+                } else if (grid[row][col] === 'D') {
+                    cell.textContent = '💎';
+                }
+                cell.classList.add('revealed');
+            });
+        }
+
+        function startGame() {
+            placeBombs();
+            placeDiamonds();
+            createGrid();
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
